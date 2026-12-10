@@ -2,9 +2,33 @@ import { Component, HostListener, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ArenaAudio } from './arena-audio';
-import { ArenaEngine, STATES, REGIONS, STAT_KEYS, STAT_LABEL, Stat, Gender, FeedEntry, Fighter, RecordEntry, ReadingMode } from './engine';
+import {
+  ArenaEngine,
+  STATES,
+  REGIONS,
+  STAT_KEYS,
+  STAT_LABEL,
+  DIFFICULTIES,
+  Stat,
+  Gender,
+  FeedEntry,
+  Fighter,
+  RecordEntry,
+  ReadingMode,
+  Difficulty,
+} from './engine';
+import { dailyCode, normalizeArenaCode } from './rng';
 
 const PREFS_KEY = 'arena-brasil-prefs-v1';
+/** Partida em andamento, salva para continuar depois de recarregar a página. */
+const SAVE_KEY = 'arena-brasil-save-v1';
+type GameMode = 'livre' | 'diario' | 'codigo';
+interface SavedGame {
+  engine: Record<string, unknown>;
+  realSeconds: number;
+  speed: number;
+  savedAt: string;
+}
 
 @Component({
   selector: 'app-root',
@@ -94,12 +118,16 @@ export class AppComponent implements OnDestroy {
       rescues: r.partnerRescues + r.protectedPartner,
       elapsed: this.realSeconds,
       achievements: [...this.engine.achievements],
+      difficulty: this.engine.difficulty,
+      seedCode: this.engine.seedCode,
+      daily: this.engine.daily,
     };
     this.records.unshift(entry);
     this.records = this.records.slice(0, 30);
     try {
       localStorage.setItem('arena-brasil-records-v1', JSON.stringify(this.records));
     } catch {}
+    this.clearSave();
   }
   confirmingClear = false;
   // Confirmação em dois toques na própria interface, sem diálogo bloqueante do navegador.
@@ -299,10 +327,114 @@ export class AppComponent implements OnDestroy {
   ];
   shareNotice = '';
 
+  readonly difficulties = (Object.keys(DIFFICULTIES) as Difficulty[]).map(id => ({ id, ...DIFFICULTIES[id] }));
+  difficulty: Difficulty = 'normal';
+  gameMode: GameMode = 'livre';
+  arenaCode = '';
+  readonly todayCode = dailyCode();
+  savedGame: SavedGame | null = null;
+  private saveDirty = false;
+  private lastSaveAt = 0;
+
   constructor() {
     this.loadRecords();
     this.loadPrefs();
+    this.loadSave();
+    // Link compartilhado com ?arena=CODIGO abre direto o modo "código de amigo".
+    try {
+      const shared = normalizeArenaCode(new URLSearchParams(location.search).get('arena') ?? '');
+      if (shared) {
+        this.arenaCode = shared;
+        this.gameMode = shared === this.todayCode ? 'diario' : 'codigo';
+      }
+    } catch {}
     this.interval = setInterval(() => this.heartbeat(), 1000);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', this.flushSave);
+      document.addEventListener('visibilitychange', this.flushSave);
+    }
+  }
+  private readonly flushSave = () => this.persistGame(true);
+
+  // ——— Salvar e continuar ———
+  private loadSave(): void {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      const data = raw ? (JSON.parse(raw) as SavedGame) : null;
+      this.savedGame = data && ArenaEngine.restore(data.engine) ? data : null;
+      if (!this.savedGame && raw) localStorage.removeItem(SAVE_KEY);
+    } catch {
+      this.savedGame = null;
+    }
+  }
+  /** Grava a partida em andamento (no máximo a cada 2 s, ou imediatamente com force). */
+  private persistGame(force = false): void {
+    const phase = this.engine.phase;
+    if (phase === 'setup' || phase === 'finished') return;
+    if (!force && (!this.saveDirty || Date.now() - this.lastSaveAt < 2000)) return;
+    try {
+      const data: SavedGame = {
+        engine: this.engine.snapshot(),
+        realSeconds: this.realSeconds,
+        speed: this.speed,
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      this.saveDirty = false;
+      this.lastSaveAt = Date.now();
+    } catch {
+      /* armazenamento cheio ou bloqueado: o jogo segue sem salvar */
+    }
+  }
+  private clearSave(): void {
+    this.savedGame = null;
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch {}
+  }
+  get savedSummary(): string {
+    const e = this.savedGame?.engine as
+      { fighters?: Fighter[]; playerId?: string; tick?: number; daily?: boolean; difficulty?: Difficulty } | undefined;
+    const p = e?.fighters?.find(f => f.id === e.playerId);
+    if (!e || !p) return '';
+    const alive = e.fighters!.filter(f => f.alive).length;
+    const day = Math.floor((12 * 60 + (e.tick ?? 0) * 8) / 1440) + 1;
+    return `${p.name} (${p.state.uf}) · dia ${day} · ${alive} vivos · ${e.daily ? 'desafio do dia' : DIFFICULTIES[e.difficulty ?? 'normal'].label}${p.alive ? '' : ' · espectador'}`;
+  }
+  continueGame(): void {
+    const restored = this.savedGame ? ArenaEngine.restore(this.savedGame.engine) : null;
+    if (!restored) {
+      this.clearSave();
+      return;
+    }
+    this.engine = restored;
+    this.readingMode = restored.readingMode;
+    this.realSeconds = this.savedGame!.realSeconds ?? 0;
+    this.speed = this.savedGame!.speed ?? 1;
+    this.paused = false;
+    this.introPlaying = false;
+    this.savedEnding = false;
+    this.miniActive = false;
+    this.lastMiniDecision = -1;
+    this.lastSoundEvent = -1;
+    this.activeTab = 'inventory';
+    this.filter = 'all';
+    this.audio.start(false);
+    this.updateMusic();
+  }
+  discardSave(): void {
+    this.clearSave();
+  }
+  setGameMode(mode: GameMode): void {
+    this.gameMode = mode;
+  }
+  get codeValid(): boolean {
+    return normalizeArenaCode(this.arenaCode).length >= 3;
+  }
+  /** Melhor colocação no desafio de hoje, se já jogado. */
+  get todayBest(): RecordEntry | null {
+    const today = this.records.filter(r => r.daily && r.seedCode === this.todayCode);
+    return today.length ? today.reduce((best, r) => (r.position < best.position ? r : best)) : null;
   }
   private loadPrefs(): void {
     try {
@@ -312,6 +444,7 @@ export class AppComponent implements OnDestroy {
       if (typeof prefs.uf === 'string' && STATES.some(s => s.uf === prefs.uf)) this.uf = prefs.uf;
       if (prefs.gender === 'M' || prefs.gender === 'F') this.gender = prefs.gender;
       if (prefs.muted === true) this.audio.setMuted(true);
+      if (prefs.difficulty in DIFFICULTIES) this.difficulty = prefs.difficulty;
     } catch {
       /* preferências corrompidas são ignoradas */
     }
@@ -320,7 +453,14 @@ export class AppComponent implements OnDestroy {
     try {
       localStorage.setItem(
         PREFS_KEY,
-        JSON.stringify({ readingMode: this.readingMode, name: this.name, uf: this.uf, gender: this.gender, muted: this.audio.muted }),
+        JSON.stringify({
+          readingMode: this.readingMode,
+          name: this.name,
+          uf: this.uf,
+          gender: this.gender,
+          muted: this.audio.muted,
+          difficulty: this.difficulty,
+        }),
       );
     } catch {}
   }
@@ -401,7 +541,15 @@ export class AppComponent implements OnDestroy {
     const head = this.engine.playerVictorious
       ? `🏆 Venci a ARENA BRASIL representando ${p.state.name}!`
       : `Fiquei em ${r.position}º lugar na ARENA BRASIL representando ${p.state.name}.`;
-    return `${head}\n⚔ ${r.kills} eliminação(ões) · ⭐ popularidade máx. ${r.maxPopularity} · 🗓 ${r.days} dias\nVencedor(a): ${w?.name ?? '—'} (${w?.state.uf ?? '—'})${this.engine.achievements.length ? `\nConquistas: ${this.engine.achievements.join(', ')}` : ''}\n54 entram. Um volta. Jogue: ${location.origin}${location.pathname}`;
+    const mode = this.engine.daily
+      ? `Desafio do dia ${this.dailyLabel}`
+      : `Dificuldade ${DIFFICULTIES[this.engine.difficulty].label} · arena ${this.engine.seedCode}`;
+    const link = `${location.origin}${location.pathname}?arena=${encodeURIComponent(this.engine.seedCode)}`;
+    return `${head}\n${mode}\n⚔ ${r.kills} eliminação(ões) · ⭐ popularidade máx. ${r.maxPopularity} · 🗓 ${r.days} dias\nVencedor(a): ${w?.name ?? '—'} (${w?.state.uf ?? '—'})${this.engine.achievements.length ? `\nConquistas: ${this.engine.achievements.join(', ')}` : ''}\nConsegue fazer melhor na mesma arena? ${link}`;
+  }
+  get dailyLabel(): string {
+    const m = /^DIA-(\d{4})(\d{2})(\d{2})$/.exec(this.engine.seedCode || this.todayCode);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
   }
   async shareResult(): Promise<void> {
     const text = this.shareText;
@@ -418,6 +566,8 @@ export class AppComponent implements OnDestroy {
     }
   }
   ngOnDestroy(): void {
+    window.removeEventListener('pagehide', this.flushSave);
+    document.removeEventListener('visibilitychange', this.flushSave);
     if (this.interval) clearInterval(this.interval);
     if (this.introTimeout) clearTimeout(this.introTimeout);
     this.audio.stop();
@@ -426,7 +576,13 @@ export class AppComponent implements OnDestroy {
     return this.attributeBudget - STAT_KEYS.reduce((sum, key) => sum + Number(this.attributes[key] || 0), 0);
   }
   get canStart(): boolean {
-    return this.name.trim().length >= 2 && this.age >= 18 && this.age <= 60 && this.pointsRemaining === 0;
+    return (
+      this.name.trim().length >= 2 &&
+      this.age >= 18 &&
+      this.age <= 60 &&
+      this.pointsRemaining === 0 &&
+      (this.gameMode !== 'codigo' || this.codeValid)
+    );
   }
   get selectedState() {
     return STATES.find(s => s.uf === this.uf) ?? STATES[0];
@@ -470,7 +626,12 @@ export class AppComponent implements OnDestroy {
       uf: this.uf,
       distribution: { ...this.attributes },
       readingMode: this.readingMode,
+      difficulty: this.difficulty,
+      daily: this.gameMode === 'diario',
+      seedCode: this.gameMode === 'diario' ? this.todayCode : this.gameMode === 'codigo' ? normalizeArenaCode(this.arenaCode) : '',
     });
+    this.clearSave();
+    this.saveDirty = true;
     this.paused = false;
     this.speed = 1;
     this.realSeconds = 0;
@@ -519,6 +680,8 @@ export class AppComponent implements OnDestroy {
     this.saveFinal();
     this.updateMusic();
     this.syncSound();
+    this.saveDirty = true;
+    this.persistGame();
     // Hard wall-clock cap below ten minutes; accelerate convergence if necessary.
     if (this.realSeconds >= 510 && !this.isFinished) {
       for (let i = 0; i < 15 && !this.engine.decision && !this.isFinished; i++) this.engine.advance();
@@ -532,6 +695,8 @@ export class AppComponent implements OnDestroy {
     if (this.engine.currentEvent || this.miniActive) return;
     this.engine.resolve(index);
     this.saveFinal();
+    this.saveDirty = true;
+    this.persistGame(true);
     this.choiceLeft = 12;
     this.updateMusic();
     this.syncSound();
@@ -622,6 +787,8 @@ export class AppComponent implements OnDestroy {
   acknowledgeEvent(): void {
     this.engine.acknowledgeEvent();
     this.saveFinal();
+    this.saveDirty = true;
+    this.persistGame();
     this.syncSound();
     if (this.engine.phase === 'finished' && !this.engine.currentEvent) this.audio.end(this.engine.playerVictorious);
     this.activeTab = 'inventory';
@@ -693,6 +860,7 @@ export class AppComponent implements OnDestroy {
     this.introTimeout = undefined;
     this.introPlaying = false;
     this.audio.stop();
+    this.clearSave();
     this.engine = new ArenaEngine();
     this.savedEnding = false;
     this.miniActive = false;

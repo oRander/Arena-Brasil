@@ -1,0 +1,19 @@
+{
+  "name": "Arena Brasil — 54 entram. Um volta.",
+  "short_name": "Arena Brasil",
+  "description": "Jogo brasileiro de sobrevivência narrativo: represente seu estado entre 54 competidores.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111812",
+  "theme_color": "#101510",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

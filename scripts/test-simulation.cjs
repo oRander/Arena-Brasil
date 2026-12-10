@@ -3,11 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const ts=require('typescript');
-const source=fs.readFileSync(path.join(__dirname,'../src/app/engine.ts'),'utf8');
-const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const mod={exports:{}};
-vm.runInNewContext(compiled,{module:mod,exports:mod.exports,Math,Set,Map,Array,Object,console},{filename:'engine.js'});
-const {ArenaEngine}=mod.exports;
+const {ArenaEngine}=require('./load-engine.cjs')();
 let victories=0,errors=0,steps=0,decisions=0,incidents=0,groupEncounters=0,partnerDefense=0;
 const stats={forca:12,agilidade:12,inteligencia:10,sobrevivencia:8,carisma:8};
 for(let i=0;i<300;i++){

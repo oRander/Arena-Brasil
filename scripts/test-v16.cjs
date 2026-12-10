@@ -1,10 +1,6 @@
 /** Verificações da v1.6: colocação real, modos de leitura e fila de boletins. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
-const source=fs.readFileSync(path.join(__dirname,'../src/app/engine.ts'),'utf8');
-const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const mod={exports:{}};
-vm.runInNewContext(compiled,{module:mod,exports:mod.exports,Math,Map,Set,Array,Object,console});
-const {ArenaEngine}=mod.exports;
+const {ArenaEngine}=require('./load-engine.cjs')();
 const conf=mode=>({name:'Teste',gender:'F',age:30,uf:'BA',distribution:{forca:10,agilidade:10,inteligencia:10,sobrevivencia:10,carisma:10},readingMode:mode});
 function play(mode){
  const a=new ArenaEngine();a.start(conf(mode));let reads=0,placementAtDeath=0;

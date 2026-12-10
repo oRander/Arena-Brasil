@@ -1,6 +1,6 @@
 {
   "name": "arena-brasil",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "scripts": {
     "start": "ng serve --host localhost",
@@ -9,8 +9,11 @@
     "test:simulation": "node scripts/test-simulation.cjs",
     "test:features": "node scripts/test-features.cjs",
     "test:v16": "node scripts/test-v16.cjs",
-    "test": "npm run test:simulation && npm run test:features && npm run test:v16",
-    "build:pages": "ng build --base-href ./"
+    "test": "npm run test:simulation && npm run test:features && npm run test:v16 && npm run test:v17",
+    "build:pages": "ng build --base-href ./",
+    "test:v17": "node scripts/test-v17.cjs",
+    "balance": "node scripts/balance.cjs",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\""
   },
   "dependencies": {
     "@angular/common": "^20.0.0",

@@ -1,10 +1,6 @@
 /** Verificações focadas dos sistemas introduzidos na v1.5. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
-const source=fs.readFileSync(path.join(__dirname,'../src/app/engine.ts'),'utf8');
-const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-const mod={exports:{}};
-vm.runInNewContext(compiled,{module:mod,exports:mod.exports,Math,Map,Set,Object,console});
-const {ArenaEngine}=mod.exports;
+const {ArenaEngine}=require('./load-engine.cjs')();
 const a=new ArenaEngine();
 a.start({name:'Teste',age:25,gender:'M',uf:'PR',distribution:{forca:12,agilidade:12,inteligencia:10,sobrevivencia:8,carisma:8}});
 const player=a.player,partner=a.partner;

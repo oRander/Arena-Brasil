@@ -1,4 +1,4 @@
-# ARENA BRASIL — v1.6
+# ARENA BRASIL — v1.7
 
 Jogo de sobrevivência narrativo brasileiro para navegador, feito com **Angular 20 + TypeScript**. Funciona offline depois de publicado ou carregado localmente. Sem IA, backend e login.
 
@@ -26,6 +26,24 @@ npm.cmd run test:simulation
 ```
 
 `test:simulation` executa 300 partidas com escolhas simuladas, verificando existência de um vencedor, integridade das alianças e a ausência de decisões dirigidas a personagens eliminados.
+
+## Novidades v1.7
+
+- **Dificuldade real (Fácil / Normal / Brutal):** competidores hostis agora caçam você no próprio setor, com mais frequência conforme a arena esvazia; fugir tem custo (golpe de raspão, cansaço, vaia do público). Medido com `npm run balance` (150 partidas por combinação):
+
+  | Estratégia | Fácil | Normal | Brutal |
+  |---|---|---|---|
+  | Escolhas aleatórias | ~70% vitórias | ~35% | ~9% |
+  | Jogando com critério | ~75% | ~53% | ~27% |
+
+  Antes, o jogador quase nunca era eliminado antes do duelo final, mesmo jogando no automático. Agora nenhuma tática única domina: atacar elimina mais, cautela reduz dano, fugir preserva a vida mas cansa.
+- **Desafio do dia:** a mesma arena (mesmos 53 adversários, personalidades e atributos) para todos os jogadores no mesmo dia, sempre no Normal. A tela inicial mostra sua melhor colocação do dia.
+- **Código da arena:** toda partida tem um código (ex.: `K7QM2P`). O botão de compartilhar gera um link `?arena=CÓDIGO` para um amigo jogar exatamente a mesma arena.
+- **Continuar partida:** a partida é salva automaticamente no navegador; ao recarregar ou fechar a aba, aparece o botão *Continuar partida*.
+- **Instalável e offline (PWA):** dá para instalar no celular ou no computador pelo navegador; depois da primeira visita, o jogo abre sem internet.
+- **Mais variedade narrativa:** eliminações e fugas com descrições por bioma e pela personalidade de quem vence; caçadas com textos variados; **falas do parceiro** em momentos marcantes, no tom da personalidade dele. Textos respeitam o gênero (eliminada/eliminado, sua parceira/seu parceiro, A Fera/O Feroz).
+- **Acessibilidade:** fontes mínimas maiores, setores do mapa acessíveis por teclado (Tab + Enter) e ajustes de layout no celular.
+- **Código organizado:** dados em `data.ts`, sorteio com semente em `rng.ts`, textos em `narrative.ts`; código formatado com Prettier (`npm run format`).
 
 ## Novidades v1.6
 
@@ -68,7 +86,8 @@ Conversas e trocas de equipamentos; decisões por bioma; negociações entre gru
 ### Testes incluídos
 
 ```powershell
-npm.cmd test            # simulação (300 partidas) + sistemas v1.5 + verificações v1.6
+npm.cmd test            # simulação (300 partidas) + sistemas v1.5 + v1.6 + v1.7
+npm.cmd run balance     # mede taxa de vitória por dificuldade e estratégia
 npm.cmd run build
 ```
 

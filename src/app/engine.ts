@@ -1,225 +1,73 @@
-export type Stat = 'forca' | 'agilidade' | 'inteligencia' | 'sobrevivencia' | 'carisma';
-export type Gender = 'M' | 'F';
-export type Phase = 'setup' | 'running' | 'spectator' | 'finished';
-export type FeedKind = 'alert' | 'combat' | 'social' | 'resource' | 'sponsor' | 'world' | 'player';
-export interface Region {
-  id: string;
-  name: string;
-  icon: string;
-  risk: number;
-  desc: string;
-}
-export interface StateInfo {
-  uf: string;
-  name: string;
-  bonus: Stat;
-}
-export interface Fighter {
-  id: string;
-  name: string;
-  gender: Gender;
-  age: number;
-  state: StateInfo;
-  stats: Record<Stat, number>;
-  health: number;
-  energy: number;
-  alive: boolean;
-  region: number;
-  personality: 'prudente' | 'agressivo' | 'sociável' | 'estrategista';
-  relations: Record<string, number>;
-  alliance: number | null;
-  inventory: string[];
-  popularity: number;
-  kills: number;
-  cause?: string;
-  memories: Record<string, number>;
-  nickname: string;
-  highlights: string[];
-  equipmentWear: Record<string, number>;
-  intel: Record<string, number>;
-}
-export interface FeedEntry {
-  id: number;
-  tick: number;
-  type: FeedKind;
-  title: string;
-  brief: string;
-  detail: string;
-  featured?: boolean;
-}
-export interface Option {
-  label: string;
-  hint: string;
-  effect: string;
-}
-export interface Decision {
-  id: number;
-  title: string;
-  description: string;
-  type:
-    | 'opening'
-    | 'combat'
-    | 'travel'
-    | 'social'
-    | 'supplies'
-    | 'hazard'
-    | 'sponsor'
-    | 'final'
-    | 'defense'
-    | 'team'
-    | 'biome'
-    | 'camp'
-    | 'intel'
-    | 'trade';
-  targetId?: string;
-  options: Option[];
-}
-export type ReadingMode = 'all' | 'essential' | 'minimal';
-export interface StartConfig {
-  name: string;
-  gender: Gender;
-  age: number;
-  uf: string;
-  distribution: Record<Stat, number>;
-  readingMode?: ReadingMode;
-}
-export const STAT_LABEL: Record<Stat, string> = {
-  forca: 'Força',
-  agilidade: 'Agilidade',
-  inteligencia: 'Inteligência',
-  sobrevivencia: 'Sobrevivência',
-  carisma: 'Carisma',
-};
-export const STAT_KEYS: Stat[] = ['forca', 'agilidade', 'inteligencia', 'sobrevivencia', 'carisma'];
-const initials: [string, string, Stat][] = [
-  ['AC', 'Acre', 'sobrevivencia'],
-  ['AL', 'Alagoas', 'carisma'],
-  ['AP', 'Amapá', 'agilidade'],
-  ['AM', 'Amazonas', 'sobrevivencia'],
-  ['BA', 'Bahia', 'carisma'],
-  ['CE', 'Ceará', 'inteligencia'],
-  ['DF', 'Distrito Federal', 'inteligencia'],
-  ['ES', 'Espírito Santo', 'agilidade'],
-  ['GO', 'Goiás', 'forca'],
-  ['MA', 'Maranhão', 'sobrevivencia'],
-  ['MT', 'Mato Grosso', 'sobrevivencia'],
-  ['MS', 'Mato Grosso do Sul', 'forca'],
-  ['MG', 'Minas Gerais', 'carisma'],
-  ['PA', 'Pará', 'sobrevivencia'],
-  ['PB', 'Paraíba', 'inteligencia'],
-  ['PR', 'Paraná', 'forca'],
-  ['PE', 'Pernambuco', 'carisma'],
-  ['PI', 'Piauí', 'sobrevivencia'],
-  ['RJ', 'Rio de Janeiro', 'agilidade'],
-  ['RN', 'Rio Grande do Norte', 'agilidade'],
-  ['RS', 'Rio Grande do Sul', 'forca'],
-  ['RO', 'Rondônia', 'sobrevivencia'],
-  ['RR', 'Roraima', 'sobrevivencia'],
-  ['SC', 'Santa Catarina', 'forca'],
-  ['SP', 'São Paulo', 'inteligencia'],
-  ['SE', 'Sergipe', 'carisma'],
-  ['TO', 'Tocantins', 'agilidade'],
-];
-export const STATES: StateInfo[] = initials.map(([uf, name, bonus]) => ({ uf, name, bonus }));
-export const REGIONS: Region[] = [
-  { id: 'centro', name: 'Núcleo Central', icon: '◈', risk: 5, desc: 'Suprimentos disputados e área de grande risco' },
-  { id: 'floresta', name: 'Floresta Densa', icon: '🌳', risk: 3, desc: 'Abundância de esconderijos e vegetação' },
-  { id: 'sertao', name: 'Sertão Seco', icon: '☀', risk: 4, desc: 'Terreno árido e poucas fontes de água' },
-  { id: 'cerrado', name: 'Campos do Cerrado', icon: '🌾', risk: 2, desc: 'Caminhos abertos e vegetação baixa' },
-  { id: 'pantanal', name: 'Pântanos', icon: '💧', risk: 4, desc: 'Água e travessias difíceis' },
-  { id: 'serra', name: 'Serra Nebulosa', icon: '⛰', risk: 3, desc: 'Altitude, neblina e rochas' },
-  { id: 'planicies', name: 'Planícies Abertas', icon: '🌿', risk: 2, desc: 'Boa mobilidade e poucos abrigos' },
-];
-const MALE = [
-  'Lucas',
-  'Pedro',
-  'Gabriel',
-  'Rafael',
-  'Matheus',
-  'Arthur',
-  'João',
-  'Enzo',
-  'Miguel',
-  'Bruno',
-  'Davi',
-  'Caio',
-  'Felipe',
-  'Gustavo',
-  'André',
-  'Thiago',
-  'Vinícius',
-  'Leandro',
-  'Henrique',
-  'Diego',
-  'Vitor',
-  'Samuel',
-  'Eduardo',
-  'Daniel',
-  'Igor',
-  'Leonardo',
-  'Marcos',
-];
-const FEMALE = [
-  'Mariana',
-  'Camila',
-  'Ana',
-  'Júlia',
-  'Beatriz',
-  'Larissa',
-  'Isabela',
-  'Luiza',
-  'Sofia',
-  'Vitória',
-  'Manuela',
-  'Gabriela',
-  'Clara',
-  'Letícia',
-  'Laura',
-  'Bianca',
-  'Alice',
-  'Helena',
-  'Nicole',
-  'Fernanda',
-  'Carolina',
-  'Yasmin',
-  'Rafaela',
-  'Amanda',
-  'Bruna',
-  'Lívia',
-  'Ester',
-];
-const ITEMS = ['Kit médico', 'Garrafa de água', 'Corda', 'Faca', 'Mochila', 'Alimentos', 'Bastão', 'Capa de chuva', 'Binóculos'];
-const SPONSORS = ['Banco Imperial', 'AgroFort', 'ConectaMax', 'Rede Aurora', 'Energia Viva'];
-export interface RecordEntry {
-  date: string;
-  winner: string;
-  state: string;
-  position: number;
-  kills: number;
-  decisions: number;
-  maxPopularity: number;
-  rescues: number;
-  elapsed: number;
-  achievements: string[];
-  playerState?: string;
-  playerName?: string;
-  durationDays?: number;
-}
-export interface ArenaIncident {
-  region: number;
-  kind: 'fire' | 'flood' | 'drop';
-  expires: number;
-}
-export interface AudienceReaction {
-  text: string;
-  tick: number;
-}
-const PERSONALITIES: Fighter['personality'][] = ['prudente', 'agressivo', 'sociável', 'estrategista'];
-const between = (a: number, b: number) => Math.floor(Math.random() * (b - a + 1)) + a;
-const random = <T>(arr: T[]): T => arr[between(0, arr.length - 1)];
+import {
+  Stat,
+  Gender,
+  Phase,
+  FeedKind,
+  Region,
+  StateInfo,
+  Fighter,
+  FeedEntry,
+  Option,
+  Decision,
+  ReadingMode,
+  Difficulty,
+  DifficultyRules,
+  DIFFICULTIES,
+  StartConfig,
+  STAT_LABEL,
+  STAT_KEYS,
+  STATES,
+  REGIONS,
+  MALE,
+  FEMALE,
+  ITEMS,
+  SPONSORS,
+  RecordEntry,
+  ArenaIncident,
+  AudienceReaction,
+  PERSONALITIES,
+} from './data';
+import { npcDefeat, npcEscape, huntAlert, playerVictory, partnerLine, scenery, PartnerMoment } from './narrative';
+import { SeededRandom, seedFromText, randomArenaCode, normalizeArenaCode } from './rng';
+export * from './data';
+
 const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
 
 export class ArenaEngine {
+  /** Semente da partida e gerador determinístico: tudo que é sorteado passa por aqui. */
+  seedCode = '';
+  daily = false;
+  difficulty: Difficulty = 'normal';
+  get rules(): DifficultyRules {
+    return DIFFICULTIES[this.difficulty];
+  }
+  private random = new SeededRandom(Date.now() >>> 0);
+  private rng(): number {
+    return this.random.next();
+  }
+  private between(a: number, b: number): number {
+    return Math.floor(this.rng() * (b - a + 1)) + a;
+  }
+  private pick<T>(arr: readonly T[]): T {
+    return arr[this.between(0, arr.length - 1)];
+  }
+  /** Versão de `pick` para os módulos de texto, usando o sorteio da partida. */
+  private readonly pickFn = <T>(arr: readonly T[]): T => this.pick(arr);
+  private lastPartnerLine = -100;
+  /** O parceiro comenta momentos marcantes, se estiver vivo e por perto. */
+  private partnerSays(moment: PartnerMoment, always = false): void {
+    const partner = this.partner,
+      p = this.player;
+    if (!partner?.alive || !p?.alive || partner.region !== p.region) return;
+    if (!always && (this.tick - this.lastPartnerLine < 15 || this.rng() < 0.4)) return;
+    this.lastPartnerLine = this.tick;
+    this.log(
+      'social',
+      `${partner.name} diz`,
+      partnerLine(this.pickFn, partner, moment),
+      `${partner.name} (${partner.state.uf}), ${this.partnerWord}.`,
+    );
+  }
   fighters: Fighter[] = [];
   feed: FeedEntry[] = [];
   phase: Phase = 'setup';
@@ -294,6 +142,10 @@ export class ArenaEngine {
   get sorted(): Fighter[] {
     return [...this.fighters].sort((a, b) => Number(b.alive) - Number(a.alive) || b.kills - a.kills || b.popularity - a.popularity);
   }
+  /** "seu parceiro" ou "sua parceira", conforme o gênero da dupla. */
+  get partnerWord(): string {
+    return this.partner?.gender === 'F' ? 'sua parceira' : 'seu parceiro';
+  }
   get allianceMembers(): Fighter[] {
     const p = this.player;
     return p ? this.living.filter(f => f.alliance !== null && f.alliance === p.alliance) : [];
@@ -304,7 +156,37 @@ export class ArenaEngine {
       .sort((a, b) => b.relations[this.playerId] - a.relations[this.playerId]);
   }
 
+  /** Versão do formato salvo; partidas de versões incompatíveis são descartadas. */
+  static readonly SAVE_VERSION = 1;
+  /** Estado completo da partida em JSON simples (para localStorage). */
+  snapshot(): Record<string, unknown> {
+    const data: Record<string, unknown> = { saveVersion: ArenaEngine.SAVE_VERSION, randomState: this.random.state };
+    for (const [key, value] of Object.entries(this)) {
+      if (key === 'random') continue;
+      data[key] = value instanceof Set ? [...value] : value;
+    }
+    return JSON.parse(JSON.stringify(data));
+  }
+  /** Recria uma partida salva; devolve null se o formato não for reconhecido. */
+  static restore(raw: unknown): ArenaEngine | null {
+    const data = raw as Record<string, unknown> | null;
+    if (!data || data['saveVersion'] !== ArenaEngine.SAVE_VERSION || !Array.isArray(data['fighters'])) return null;
+    const engine = new ArenaEngine();
+    const target = engine as unknown as Record<string, unknown>;
+    for (const [key, value] of Object.entries(data)) {
+      if (key === 'saveVersion' || key === 'randomState' || key === 'decisionMarks') continue;
+      if (key === 'acknowledged') engine.acknowledged = new Set(value as number[]);
+      else target[key] = value;
+    }
+    engine.random = new SeededRandom(Number(data['randomState']) >>> 0);
+    return engine.fighters.some(f => f.id === engine.playerId) ? engine : null;
+  }
+
   start(conf: StartConfig): void {
+    this.seedCode = normalizeArenaCode(conf.seedCode ?? '') || randomArenaCode();
+    this.random = new SeededRandom(seedFromText(this.seedCode));
+    this.daily = !!conf.daily;
+    this.difficulty = conf.daily ? 'normal' : (conf.difficulty ?? 'normal');
     this.phase = 'running';
     this.tick = 0;
     this.fighters = [];
@@ -352,7 +234,7 @@ export class ArenaEngine {
     this.readingMode = conf.readingMode ?? this.readingMode;
     const home = STATES.find(s => s.uf === conf.uf) ?? STATES[0];
     const make = (id: string, name: string, gender: Gender, age: number, state: StateInfo): Fighter => {
-      const stats = Object.fromEntries(STAT_KEYS.map(key => [key, between(26, 45)])) as Record<Stat, number>;
+      const stats = Object.fromEntries(STAT_KEYS.map(key => [key, this.between(26, 45)])) as Record<Stat, number>;
       stats[state.bonus] = clamp(stats[state.bonus] + 10);
       return {
         id,
@@ -365,11 +247,11 @@ export class ArenaEngine {
         energy: 100,
         alive: true,
         region: 0,
-        personality: random(PERSONALITIES),
+        personality: this.pick(PERSONALITIES),
         relations: {},
         alliance: null,
         inventory: [],
-        popularity: between(15, 40),
+        popularity: this.between(15, 40),
         kills: 0,
         memories: {},
         nickname: '',
@@ -378,33 +260,45 @@ export class ArenaEngine {
         intel: {},
       };
     };
-    const chosen = make('jogador', conf.name.trim() || 'Competidor', conf.gender, conf.age, home);
-    STAT_KEYS.forEach(k => (chosen.stats[k] = clamp(30 + (conf.distribution[k] || 0) + (home.bonus === k ? 10 : 0))));
-    this.fighters.push(chosen);
+    // Todos os 54 lugares são sorteados na mesma ordem, qualquer que seja o seu estado:
+    // assim o mesmo código de arena gera exatamente os mesmos adversários para todo mundo.
+    let chosen: Fighter | null = null;
     for (const state of STATES) {
       for (const gender of ['M', 'F'] as Gender[]) {
-        if (state.uf === home.uf && gender === conf.gender) continue;
         const id = `${state.uf}-${gender}`;
         const names = gender === 'M' ? MALE : FEMALE;
         const idx = STATES.indexOf(state);
         const name = names[(idx + (gender === 'F' ? 4 : 0)) % names.length];
-        this.fighters.push(make(id, name, gender, between(18, 55), state));
-        if (state.uf === home.uf) this.partnerId = id;
+        const slot = make(id, name, gender, this.between(18, 55), state);
+        if (state.uf === home.uf && gender === conf.gender) {
+          slot.id = this.playerId;
+          slot.name = conf.name.trim() || 'Competidor';
+          slot.age = conf.age;
+          STAT_KEYS.forEach(k => (slot.stats[k] = clamp(30 + (conf.distribution[k] || 0) + (home.bonus === k ? 10 : 0))));
+          chosen = slot;
+        } else if (state.uf === home.uf) this.partnerId = id;
+        this.fighters.push(slot);
       }
     }
+    if (!chosen) throw new Error('Configuração de jogador inválida');
     for (const f of this.fighters) {
+      const female = f.gender === 'F';
       f.nickname =
         f.personality === 'prudente'
           ? 'A Sombra'
           : f.personality === 'agressivo'
-            ? 'O Feroz'
+            ? female
+              ? 'A Fera'
+              : 'O Feroz'
             : f.personality === 'sociável'
-              ? 'O Diplomata'
+              ? female
+                ? 'A Diplomata'
+                : 'O Diplomata'
               : 'A Mente';
     }
     for (const a of this.fighters) {
       for (const b of this.fighters) {
-        if (a.id !== b.id) a.relations[b.id] = between(22, 60);
+        if (a.id !== b.id) a.relations[b.id] = this.between(22, 60);
       }
     }
     chosen.alliance = 1;
@@ -429,7 +323,7 @@ export class ArenaEngine {
     this.decision = {
       id: ++this.nextDecision,
       title: 'O início da disputa',
-      description: `Você e ${this.partner.name}, seu parceiro de ${home.name}, estão no Núcleo Central. A sirene toca. O que você faz?`,
+      description: `Você e ${this.partner.name}, ${this.partnerWord} de ${home.name}, estão no Núcleo Central. A sirene toca. O que você faz?`,
       type: 'opening',
       options: [
         { label: 'Fugir com meu parceiro', hint: 'Mais segurança, menos suprimentos', effect: 'escape' },
@@ -507,9 +401,9 @@ export class ArenaEngine {
 
   // Movimentação regular usa setores vizinhos; o centro liga os seis biomas.
   private nextRegion(current: number): number {
-    if (current === 0) return between(1, 6);
+    if (current === 0) return this.between(1, 6);
     const exits = [0, current === 1 ? 6 : current - 1, current === 6 ? 1 : current + 1];
-    return random(exits);
+    return this.pick(exits);
   }
   // Grupos que firmaram aliança se deslocam juntos. Um membro isolado não se teletransporta.
   private moveGroup(leader: Fighter, destination: number): void {
@@ -523,13 +417,13 @@ export class ArenaEngine {
   }
   private move(f: Fighter): void {
     if (!f.alive) return;
-    if (f.region === 0 || Math.random() < 0.34) this.moveGroup(f, this.nextRegion(f.region));
+    if (f.region === 0 || this.rng() < 0.34) this.moveGroup(f, this.nextRegion(f.region));
   }
   // Histórias são fatos produzidos pelo motor; não apenas textos aleatórios.
   private highlight(f: Fighter, text: string): void {
     f.highlights.unshift(text);
     if (f.highlights.length > 5) f.highlights.pop();
-    if (f.highlights.length >= 3 && f.kills >= 2) f.nickname = 'Veterano da Arena';
+    if (f.highlights.length >= 3 && f.kills >= 2) f.nickname = f.gender === 'F' ? 'Veterana da Arena' : 'Veterano da Arena';
   }
   private giveItem(f: Fighter, item: string): boolean {
     if (f.inventory.length >= 3) return false;
@@ -576,8 +470,8 @@ export class ArenaEngine {
     }
   }
   private rareEvent(): void {
-    const kind = random(['blackout', 'supply', 'signal', 'storm'] as const);
-    const sector = between(1, 6),
+    const kind = this.pick(['blackout', 'supply', 'signal', 'storm'] as const);
+    const sector = this.between(1, 6),
       people = this.living.filter(f => f.region === sector);
     this.rareEvents++;
     this.lastRareTick = this.tick;
@@ -674,7 +568,7 @@ export class ArenaEngine {
           id: ++this.nextDecision,
           type: 'intel',
           title: 'Conselho da aliança',
-          description: `${random(allies).name} encontrou rastros próximos. O grupo discute se troca informações ou se concentra em recursos.`,
+          description: `${this.pick(allies).name} encontrou rastros próximos. O grupo discute se troca informações ou se concentra em recursos.`,
           options: [
             { label: 'Compartilhar informações', hint: 'Revela rastros de um grupo vizinho', effect: 'intelShare' },
             { label: 'Trocar equipamentos com um aliado', hint: 'A troca precisa de itens e consentimento', effect: 'intelTrade' },
@@ -731,8 +625,8 @@ export class ArenaEngine {
     return this.incidents.filter(e => e.expires >= this.tick);
   }
   private incidentEvent(): void {
-    const region = between(1, 6);
-    const kind = random(['fire', 'flood', 'drop'] as ArenaIncident['kind'][]);
+    const region = this.between(1, 6);
+    const kind = this.pick(['fire', 'flood', 'drop'] as ArenaIncident['kind'][]);
     this.incidents.push({ region, kind, expires: this.tick + 13 });
     this.incidents = this.incidents.filter(e => e.expires >= this.tick);
     const zone = REGIONS[region].name;
@@ -740,7 +634,7 @@ export class ArenaEngine {
     if (kind === 'drop') {
       const contenders = members.filter(f => f.inventory.length < 3);
       for (const f of contenders.slice(0, 4)) {
-        this.giveItem(f, random(['Kit médico', 'Faca', 'Alimentos', 'Bastão']));
+        this.giveItem(f, this.pick(['Kit médico', 'Faca', 'Alimentos', 'Bastão']));
         f.popularity = clamp(f.popularity + 3);
       }
       this.log(
@@ -777,6 +671,8 @@ export class ArenaEngine {
   }
   private injure(f: Fighter, damage: number, reason: string, by?: Fighter): void {
     if (!f.alive) return;
+    // A dificuldade só altera o dano sofrido pelo jogador.
+    if (f.id === this.playerId) damage = Math.round(damage * this.rules.damageTaken);
     f.health = Math.max(0, f.health - damage);
     if (f.health === 0) this.eliminate(f, reason, by);
   }
@@ -792,7 +688,7 @@ export class ArenaEngine {
     // Mantém registros históricos, mas impede novas decisões com eliminados.
     if (by && by.id !== victim.id) {
       by.kills++;
-      by.popularity = clamp(by.popularity + between(3, 9));
+      by.popularity = clamp(by.popularity + this.between(3, 9));
       this.highlight(by, `Eliminou ${victim.name} (${victim.state.uf}) no dia ${this.day}`);
       this.duelHighlights.unshift(`${by.name} (${by.state.uf}) venceu ${victim.name} (${victim.state.uf})`);
       this.duelHighlights = this.duelHighlights.slice(0, 8);
@@ -803,7 +699,7 @@ export class ArenaEngine {
     }
     this.log(
       'alert',
-      `${victim.name} (${victim.state.uf}) foi eliminado`,
+      `${victim.name} (${victim.state.uf}) foi ${victim.gender === 'F' ? 'eliminada' : 'eliminado'}`,
       `${victim.name}, representante de ${victim.state.name}, está fora da arena.`,
       `${victim.name}, ${victim.age} anos, foi eliminado(a) em ${REGIONS[victim.region].name}. ${reason}${by ? ` Responsável pelo confronto: ${by.name} (${by.state.uf}).` : ''} Restam ${this.living.length} competidores.`,
       true,
@@ -837,7 +733,7 @@ export class ArenaEngine {
       this.decision = null;
       this.log(
         'player',
-        'Você foi eliminado',
+        victim.gender === 'F' ? 'Você foi eliminada' : 'Você foi eliminado',
         'Agora você acompanha o restante da competição no modo espectador.',
         'Sua jornada terminou, mas a simulação continua normalmente até restar um vencedor.',
         true,
@@ -880,20 +776,20 @@ export class ArenaEngine {
     // Confrontos de NPC são comuns; o protagonista recebe escolhas táticas em encontros próprios.
     // Evita bombardeá-lo com combates involuntários sem chance de recuperação.
     const npcOnly = candidates.filter(f => f.id !== this.playerId);
-    const combatPool = this.player.alive && npcOnly.length >= 2 && Math.random() < 0.82 ? npcOnly : candidates;
+    const combatPool = this.player.alive && npcOnly.length >= 2 && this.rng() < this.rules.npcOnlyConflicts ? npcOnly : candidates;
     let pair: [Fighter, Fighter] | null = null;
     for (let attempts = 0; attempts < 35; attempts++) {
-      const a = random(combatPool);
+      const a = this.pick(combatPool);
       const same = combatPool.filter(b => b.id !== a.id && b.region === a.region);
       if (!same.length) continue;
-      const b = random(same);
+      const b = this.pick(same);
       if (this.areProtected(a, b)) continue;
       pair = [a, b];
       break;
     }
     if (!pair) {
       // O fechamento da arena aproxima os sobreviventes, sem teleportá-los imediatamente.
-      const f = random(candidates);
+      const f = this.pick(candidates);
       this.moveGroup(f, this.nextRegion(f.region));
       return;
     }
@@ -901,7 +797,7 @@ export class ArenaEngine {
     this.markConflict(a.region);
     // Um grupo grande pode negociar ou recuar, em vez de sempre eliminar alguém.
     const hasGroups = this.nearbySupport(a, b).length > 0 || this.nearbySupport(b, a).length > 0;
-    if (hasGroups && Math.random() < 0.26) {
+    if (hasGroups && this.rng() < 0.26) {
       const diplomatic = a.stats.carisma + b.stats.carisma > 78;
       if (diplomatic) {
         this.friendship(a, b, 4);
@@ -913,7 +809,7 @@ export class ArenaEngine {
           'Os líderes de cada grupo decidiram preservar energia e abrir caminho.',
         );
       } else {
-        const retreat = Math.random() < 0.5 ? a : b;
+        const retreat = this.rng() < 0.5 ? a : b;
         this.moveGroup(retreat, this.nextRegion(retreat.region));
         retreat.energy = clamp(retreat.energy - 7);
         this.log(
@@ -945,10 +841,10 @@ export class ArenaEngine {
     }
     const ap = (this.power(a) + this.nearbySupport(a, b).length * 9) * (1 + Math.max(0, -(a.memories[b.id] ?? 0)) / 300),
       bp = (this.power(b) + this.nearbySupport(b, a).length * 9) * (1 + Math.max(0, -(b.memories[a.id] ?? 0)) / 300);
-    const survivor = Math.random() < ap / (ap + bp) ? a : b;
+    const survivor = this.rng() < ap / (ap + bp) ? a : b;
     if (this.nearbySupport(a, b).length + this.nearbySupport(b, a).length > 0) {
       this.teamBattles++;
-      if (Math.random() < 0.35)
+      if (this.rng() < 0.35)
         this.log(
           'combat',
           'Confronto entre grupos',
@@ -958,10 +854,9 @@ export class ArenaEngine {
     }
     const loser = survivor === a ? b : a;
     const weapon = ['Faca', 'Bastão'].find(item => survivor.inventory.includes(item));
-    if (weapon && Math.random() < 0.5) this.wearItem(survivor, weapon);
-    const flee =
-      Math.random() < (loser.personality === 'prudente' ? 0.48 : 0.18) + (loser.stats.agilidade - survivor.stats.agilidade) / 200;
-    if ((survivor.memories[loser.id] ?? 0) <= -30 && Math.random() < 0.55)
+    if (weapon && this.rng() < 0.5) this.wearItem(survivor, weapon);
+    const flee = this.rng() < (loser.personality === 'prudente' ? 0.48 : 0.18) + (loser.stats.agilidade - survivor.stats.agilidade) / 200;
+    if ((survivor.memories[loser.id] ?? 0) <= -30 && this.rng() < 0.55)
       this.log(
         'combat',
         'Rancor antigo vem à tona',
@@ -971,11 +866,12 @@ export class ArenaEngine {
     if (flee) {
       this.moveGroup(loser, this.nextRegion(loser.region));
       loser.energy = clamp(loser.energy - 12);
+      const escape = npcEscape(this.pickFn, loser, survivor);
       this.log(
         'combat',
-        'Fuga após confronto',
-        `${loser.name} (${loser.state.uf}) escapou de ${survivor.name} (${survivor.state.uf}).`,
-        `O confronto ocorreu em ${REGIONS[survivor.region].name}. ${loser.name} recuou antes de sofrer uma derrota definitiva.`,
+        escape.title,
+        escape.brief,
+        `O confronto ocorreu ${scenery(this.pickFn, survivor.region)}. ${loser.name} recuou antes de sofrer uma derrota definitiva.`,
       );
       return;
     }
@@ -987,7 +883,7 @@ export class ArenaEngine {
       }
       return;
     }
-    this.eliminate(loser, `Perdeu um confronto em ${REGIONS[loser.region].name}.`, survivor);
+    this.eliminate(loser, npcDefeat(this.pickFn, loser, survivor, loser.region), survivor);
   }
   private areProtected(a: Fighter, b: Fighter): boolean {
     if (this.living.length === 2) return false;
@@ -1023,11 +919,11 @@ export class ArenaEngine {
         // O jogador é o responsável pela rota da sua aliança, não um NPC automático.
         if (f.alliance === this.player.alliance && this.player.alive) continue;
       }
-      if (Math.random() < 0.15) this.move(f);
+      if (this.rng() < 0.15) this.move(f);
     }
     for (const f of npcs) {
       // Um aliado pode usar seus próprios recursos para socorrer alguém do grupo.
-      if (f.alliance !== null && f.inventory.includes('Kit médico') && Math.random() < 0.15) {
+      if (f.alliance !== null && f.inventory.includes('Kit médico') && this.rng() < 0.15) {
         const hurt = this.living
           .filter(x => x.id !== f.id && x.alliance === f.alliance && x.region === f.region && x.health <= 45)
           .sort((a, b) => a.health - b.health)[0];
@@ -1045,21 +941,21 @@ export class ArenaEngine {
               `A confiança entre vocês aumentou. O kit foi consumido do inventário de ${f.name}.`,
               true,
             );
-          } else if (Math.random() < 0.2)
+          } else if (this.rng() < 0.2)
             this.log('social', 'Ajuda entre aliados', `${f.name} (${f.state.uf}) tratou os ferimentos de ${hurt.name} (${hurt.state.uf}).`);
         }
       }
-      f.energy = clamp(f.energy + between(-3, 3));
-      if (Math.random() < 0.03 && f.inventory.length < 3) this.giveItem(f, random(ITEMS));
+      f.energy = clamp(f.energy + this.between(-3, 3));
+      if (this.rng() < 0.03 && f.inventory.length < 3) this.giveItem(f, this.pick(ITEMS));
     }
-    if (Math.random() < 0.24) {
-      const a = random(npcs),
-        b = random(npcs);
+    if (this.rng() < 0.24) {
+      const a = this.pick(npcs),
+        b = this.pick(npcs);
       if (a && b && a.id !== b.id && a.region === b.region && a.alive && b.alive) {
-        const delta = between(3, 9);
+        const delta = this.between(3, 9);
         this.friendship(a, b, delta);
         this.friendship(b, a, delta);
-        if (a.relations[b.id] >= 65 && b.relations[a.id] >= 60 && Math.random() < 0.35) {
+        if (a.relations[b.id] >= 65 && b.relations[a.id] >= 60 && this.rng() < 0.35) {
           if (a.alliance === null && b.alliance === null) {
             const id = 1000 + this.tick;
             a.alliance = id;
@@ -1081,13 +977,13 @@ export class ArenaEngine {
   }
   private worldEvent(): void {
     // Cada evento modifica o estado do mundo, em vez de gerar somente texto decorativo.
-    const region = between(1, 6);
+    const region = this.between(1, 6);
     const here = this.living.filter(f => f.region === region);
     const biome = REGIONS[region].name;
-    const outcome = between(0, 5);
+    const outcome = this.between(0, 5);
     if (outcome === 0) {
-      const affected = here.filter(f => Math.random() < 0.55);
-      for (const f of affected) this.injure(f, between(5, 12), 'Foi atingido por uma tempestade na arena.');
+      const affected = here.filter(f => this.rng() < 0.55);
+      for (const f of affected) this.injure(f, this.between(5, 12), 'Foi atingido por uma tempestade na arena.');
       this.log(
         'world',
         'Tempestade em ' + biome,
@@ -1108,7 +1004,7 @@ export class ArenaEngine {
         `O carregamento foi descoberto e alterou as reservas de quem estava por perto.`,
       );
     } else if (outcome === 2) {
-      const affected = here.filter(f => Math.random() < 0.55);
+      const affected = here.filter(f => this.rng() < 0.55);
       affected.forEach(f => {
         f.energy = clamp(f.energy - 18);
       });
@@ -1130,7 +1026,7 @@ export class ArenaEngine {
         );
       } else this.log('world', 'Mudança no clima', `O clima melhorou em ${biome}.`, `A visibilidade aumentou na região.`);
     } else if (outcome === 4) {
-      const affected = here.filter(f => f.alive && Math.random() < 0.4);
+      const affected = here.filter(f => f.alive && this.rng() < 0.4);
       const groups = new Set<number | string>();
       affected.forEach(f => {
         const id = f.alliance ?? f.id;
@@ -1159,14 +1055,14 @@ export class ArenaEngine {
   private sponsorEvent(): void {
     if (this.living.length === 0) return;
     const featured = [...this.living].sort((a, b) => b.popularity - a.popularity).slice(0, Math.max(2, Math.ceil(this.living.length / 5)));
-    const target = random(featured);
+    const target = this.pick(featured);
     if (target.inventory.length >= 3) return;
     const item =
       target.popularity >= 75
-        ? random(['Kit médico', 'Kit médico', 'Faca', 'Bastão'])
+        ? this.pick(['Kit médico', 'Kit médico', 'Faca', 'Bastão'])
         : target.popularity >= 50
-          ? random(['Kit médico', 'Alimentos', 'Faca', 'Garrafa de água'])
-          : random(['Alimentos', 'Garrafa de água', 'Corda']);
+          ? this.pick(['Kit médico', 'Alimentos', 'Faca', 'Garrafa de água'])
+          : this.pick(['Alimentos', 'Garrafa de água', 'Corda']);
     this.giveItem(target, item);
     this.sponsorGifts++;
     this.highlight(target, `Recebeu ${item} de um patrocinador`);
@@ -1174,7 +1070,7 @@ export class ArenaEngine {
       this.audienceReact(`O público comemora o apoio a ${this.player.name}; mais recursos chegaram à arena.`);
     this.log(
       'sponsor',
-      `Presente de ${random(SPONSORS)}`,
+      `Presente de ${this.pick(SPONSORS)}`,
       `${target.name} (${target.state.uf}) recebeu ${item.toLowerCase()}.`,
       `O patrocínio foi concedido com base na popularidade e no desempenho do participante. O recurso foi enviado diretamente à sua posição.`,
     );
@@ -1192,7 +1088,7 @@ export class ArenaEngine {
       this.lastIncident = this.tick;
     }
     if (this.tick % 17 === 0) this.sponsorEvent();
-    if (this.tick > 24 && this.tick - this.lastRareTick >= 60 && Math.random() < 0.016) this.rareEvent();
+    if (this.tick > 24 && this.tick - this.lastRareTick >= 60 && this.rng() < 0.016) this.rareEvent();
     if (this.phase === 'running' && !this.finaleStarted && this.living.length <= 5) {
       this.finaleStarted = true;
       this.log(
@@ -1203,12 +1099,13 @@ export class ArenaEngine {
         true,
       );
       this.audienceReact('A arena entrou na fase final. O público acompanha cada movimento.');
+      this.partnerSays('finale', true);
     }
     // Recuperação curta entre encontros evita a espiral de derrotas por desgaste.
     if (this.player.alive && this.tick % 9 === 0) {
       const p = this.player;
-      p.energy = clamp(p.energy + 9);
-      if (p.health < 65) p.health = clamp(p.health + 5);
+      p.energy = clamp(p.energy + this.rules.regenEnergy);
+      if (p.health < this.rules.regenLimit) p.health = clamp(p.health + this.rules.regenHealth);
     }
     // A cada etapa, há confrontos crescentes, mas nunca mortes puramente aleatórias.
     const count = this.living.length;
@@ -1241,6 +1138,25 @@ export class ArenaEngine {
         this.requestCombat(vengeful);
       }
     }
+    // Caçadores: competidores hostis no mesmo setor podem atacar você. Fica mais frequente
+    // conforme a arena esvazia, para que o perigo exista antes do duelo final.
+    const hunt = this.rules;
+    if (this.phase === 'running' && !this.decision && hunt.huntEvery > 0 && this.living.length > 2 && this.tick > 6) {
+      const every = Math.max(4, hunt.huntEvery - (this.living.length <= 12 ? 4 : this.living.length <= 25 ? 2 : 0));
+      if (this.tick % every === 0 && this.rng() < hunt.huntChance) {
+        const p = this.player;
+        const hunters = this.living.filter(
+          f =>
+            f.id !== p.id && f.region === p.region && (p.alliance === null || f.alliance !== p.alliance) && (f.relations[p.id] ?? 0) < 65,
+        );
+        const hunter = hunters.sort((x, y) => this.power(y) - this.power(x))[0];
+        if (hunter && (hunter.personality === 'agressivo' || hunter.energy > 40 || this.living.length <= 12)) {
+          const alert = huntAlert(this.pickFn, hunter, p, this.living.length <= 12);
+          this.log('combat', alert.title, alert.brief, alert.detail, true);
+          this.requestCombat(hunter);
+        }
+      }
+    }
     if (this.living.length <= 1 || this.decision) return;
     if (this.phase === 'running' && this.player.alive && this.living.length === 2) {
       const foe = this.living.find(f => f.id !== this.playerId);
@@ -1263,7 +1179,7 @@ export class ArenaEngine {
         const id = f.alliance ?? f.id;
         if (groups.has(id)) continue;
         groups.add(id);
-        if (f.region !== target && Math.random() < 0.6) this.moveGroup(f, target);
+        if (f.region !== target && this.rng() < 0.6) this.moveGroup(f, target);
       }
       if (!this.announcedClosing) {
         this.log(
@@ -1296,8 +1212,8 @@ export class ArenaEngine {
       const victims = this.living.filter(f => f.id !== this.playerId);
       if (this.player.alive && victims.length === 1) this.requestCombat(victims[0], true);
       else if (victims.length > 1) {
-        const loser = random(victims);
-        const winner = random(this.living.filter(f => f.id !== loser.id));
+        const loser = this.pick(victims);
+        const winner = this.pick(this.living.filter(f => f.id !== loser.id));
         this.eliminate(loser, 'Foi superado no confronto final da arena.', winner);
       } else if (this.living.length === 2) this.npcConflict();
     }
@@ -1322,7 +1238,7 @@ export class ArenaEngine {
     const ownGroup = this.allianceMembers;
     const hostile = other.filter(f => f.alliance !== p.alliance && f.relations[p.id] < 80);
     if (mode === 'social' && ownGroup.length >= 2 && hostile.length && this.tick > 12) {
-      const foe = random(hostile);
+      const foe = this.pick(hostile);
       const opponents = this.living.filter(f => f.alliance !== null && f.alliance === foe.alliance && f.region === p.region).length || 1;
       this.decision = {
         id: ++this.nextDecision,
@@ -1341,7 +1257,7 @@ export class ArenaEngine {
     }
     if (mode === 'encounter') {
       const rival = other.filter(f => (f.memories[p.id] ?? 0) <= -25).sort((a, b) => (a.memories[p.id] ?? 0) - (b.memories[p.id] ?? 0))[0];
-      const target = rival ?? random(other);
+      const target = rival ?? this.pick(other);
       this.decision = {
         id: ++this.nextDecision,
         type: 'social',
@@ -1385,7 +1301,7 @@ export class ArenaEngine {
         id: ++this.nextDecision,
         type: 'supplies',
         title: 'Suprimentos à vista',
-        description: `Você encontra ${random(scenes)} em ${REGIONS[p.region].name}. O lugar pode ser perigoso.`,
+        description: `Você encontra ${this.pick(scenes)} em ${REGIONS[p.region].name}. O lugar pode ser perigoso.`,
         options: [
           { label: 'Investigar cuidadosamente', hint: 'Menos risco; chance de ganhar um item', effect: 'careful' },
           { label: 'Correr até os suprimentos', hint: 'Maior chance de itens, risco de ferimento', effect: 'rush' },
@@ -1418,7 +1334,7 @@ export class ArenaEngine {
       id: ++this.nextDecision,
       type: 'hazard',
       title: 'Perigo no caminho',
-      description: `Você percebe ${random(hazards)} em ${REGIONS[p.region].name}. É necessário reagir.`,
+      description: `Você percebe ${this.pick(hazards)} em ${REGIONS[p.region].name}. É necessário reagir.`,
       options: [
         { label: 'Esconder-se e observar', hint: 'Agilidade ajuda a evitar dano', effect: 'hide' },
         { label: 'Avançar e investigar', hint: 'Ganha popularidade se der certo', effect: 'advance' },
@@ -1445,8 +1361,8 @@ export class ArenaEngine {
     this.log(
       'combat',
       'Parceiro em perigo',
-      `${partner.name} (${partner.state.uf}) está sendo atacado(a) por ${aggressor.name} (${aggressor.state.uf}).`,
-      'Você poderá protegê-lo(a), ajudar a fugir ou não intervir.',
+      `${partner.name} (${partner.state.uf}) está sendo ${partner.gender === 'F' ? 'atacada' : 'atacado'} por ${aggressor.name} (${aggressor.state.uf}).`,
+      `Você poderá ${partner.gender === 'F' ? 'protegê-la' : 'protegê-lo'}, ajudar a fugir ou não intervir.`,
       true,
     );
   }
@@ -1462,7 +1378,7 @@ export class ArenaEngine {
     this.minigameBoost = 0;
     if (effect === 'escapePartner') {
       const chance = clamp(65 + (p.stats.agilidade - attacker.stats.agilidade) * 0.65 + boost, 30, 96);
-      if (Math.random() * 100 < chance) {
+      if (this.rng() * 100 < chance) {
         this.moveGroup(p, this.nextRegion(p.region));
         p.energy = clamp(p.energy - 10);
         partner.energy = clamp(partner.energy - 10);
@@ -1481,11 +1397,12 @@ export class ArenaEngine {
     if (effect === 'protect') {
       const support = this.nearbySupport(p, attacker).length;
       const odds = clamp(65 + (p.stats.forca - attacker.stats.forca) * 0.6 + support * 5 + boost, 32, 96);
-      if (Math.random() * 100 < odds) {
-        attacker.health = clamp(attacker.health - between(18, 37));
+      if (this.rng() * 100 < odds) {
+        attacker.health = clamp(attacker.health - this.between(18, 37));
         p.energy = clamp(p.energy - 9);
-        p.health = clamp(p.health - between(0, 10));
-        if (attacker.health <= 0) this.eliminate(attacker, `Foi vencido(a) tentando atacar ${partner.name}.`, p);
+        p.health = clamp(p.health - this.between(0, 10));
+        if (attacker.health <= 0)
+          this.eliminate(attacker, `Foi ${attacker.gender === 'F' ? 'vencida' : 'vencido'} tentando atacar ${partner.name}.`, p);
         else this.moveGroup(attacker, this.nextRegion(attacker.region));
         this.protectedPartner++;
         this.friendship(partner, p, 7);
@@ -1500,7 +1417,7 @@ export class ArenaEngine {
         );
         return;
       }
-      p.health = clamp(p.health - between(9, 21));
+      p.health = clamp(p.health - Math.round(this.between(9, 21) * this.rules.damageTaken));
       p.energy = clamp(p.energy - 12);
       this.log(
         'combat',
@@ -1516,14 +1433,15 @@ export class ArenaEngine {
     }
     const partnerPower = this.power(partner) + this.nearbySupport(partner, attacker).length * 6;
     const attackerPower = this.power(attacker) + this.nearbySupport(attacker, partner).length * 6;
-    const won = Math.random() < partnerPower / (partnerPower + attackerPower);
+    const won = this.rng() < partnerPower / (partnerPower + attackerPower);
     if (won) {
-      attacker.health = clamp(attacker.health - between(15, 34));
-      if (attacker.health <= 0) this.eliminate(attacker, `Foi vencido(a) por ${partner.name}.`, partner);
+      attacker.health = clamp(attacker.health - this.between(15, 34));
+      if (attacker.health <= 0)
+        this.eliminate(attacker, `Foi ${attacker.gender === 'F' ? 'vencida' : 'vencido'} por ${partner.name}.`, partner);
       else this.moveGroup(attacker, this.nextRegion(attacker.region));
       this.log('combat', 'Parceiro resistiu', `${partner.name} conseguiu afastar ${attacker.name}.`, 'Seu parceiro continua vivo.', true);
     } else {
-      const damage = between(24, 52);
+      const damage = this.between(24, 52);
       partner.health = clamp(partner.health - damage);
       if (partner.health <= 0) this.eliminate(partner, `Perdeu um confronto contra ${attacker.name}.`, attacker);
       else
@@ -1584,10 +1502,10 @@ export class ArenaEngine {
     this.maxPopularity = Math.max(this.maxPopularity, p.popularity);
     const miniBonus = this.minigameBoost;
     if (d.type !== 'combat' && d.type !== 'final' && d.type !== 'defense') this.minigameBoost = 0;
-    const success = (stat: Stat, base = 45) => Math.random() * 100 < clamp(base + (p.stats[stat] - 40) * 0.7 + miniBonus, 8, 95);
+    const success = (stat: Stat, base = 45) => this.rng() * 100 < clamp(base + (p.stats[stat] - 40) * 0.7 + miniBonus, 8, 95);
     if (d.type === 'opening') {
       if (opt.effect === 'escape') {
-        this.moveGroup(p, between(1, 6));
+        this.moveGroup(p, this.between(1, 6));
         p.energy = clamp(p.energy - 7);
         this.log(
           'player',
@@ -1609,7 +1527,7 @@ export class ArenaEngine {
             true,
           );
         } else {
-          this.injure(p, between(10, 24), 'Sofreu ferimentos na disputa inicial.');
+          this.injure(p, this.between(10, 24), 'Sofreu ferimentos na disputa inicial.');
           this.log(
             'player',
             'Disputa arriscada',
@@ -1618,10 +1536,10 @@ export class ArenaEngine {
             true,
           );
         }
-        this.moveGroup(p, between(1, 6));
+        this.moveGroup(p, this.between(1, 6));
       } else {
         const ok = success('carisma', 45);
-        this.moveGroup(p, between(1, 6));
+        this.moveGroup(p, this.between(1, 6));
         p.popularity = clamp(p.popularity + (ok ? 8 : 2));
         this.log(
           'player',
@@ -1661,7 +1579,7 @@ export class ArenaEngine {
           return;
         }
         const odds = clamp(48 + (target.relations[p.id] - 50) * 0.6 + (p.stats.carisma - 40) * 0.5, 15, 92);
-        if (Math.random() * 100 < odds) {
+        if (this.rng() * 100 < odds) {
           const [offered, received] = this.swapItems(p, target);
           this.trades++;
           this.friendship(target, p, 9);
@@ -1725,6 +1643,7 @@ export class ArenaEngine {
             `Agora são ${this.allianceMembers.length} integrantes vivos na aliança.`,
             true,
           );
+          this.partnerSays('newAlly');
         } else {
           this.friendship(target, p, -4);
           this.log('social', 'Convite recusado', `${target.name} não confia o suficiente em você para formar uma aliança.`);
@@ -1748,7 +1667,7 @@ export class ArenaEngine {
         p.energy = clamp(p.energy - 9);
         target.energy = clamp(target.energy - 6);
         if (success('sobrevivencia', 62) && p.inventory.length < 3) {
-          const item = random(ITEMS);
+          const item = this.pick(ITEMS);
           this.giveItem(p, item);
           this.friendship(target, p, 4);
           this.remember(target, p, 12);
@@ -1768,7 +1687,7 @@ export class ArenaEngine {
           );
       } else if (opt.effect === 'allies') {
         const prospects = this.living.filter(f => f.id !== p.id && f.id !== target.id && f.alliance === null && f.region === p.region);
-        const recruit = prospects.length ? random(prospects) : null;
+        const recruit = prospects.length ? this.pick(prospects) : null;
         if (recruit && success('carisma', 60) && this.allianceMembers.length < 6) {
           recruit.alliance = 1;
           this.friendship(recruit, p, 16);
@@ -1800,7 +1719,7 @@ export class ArenaEngine {
         );
       } else if (opt.effect === 'teamTalk') {
         const odds = clamp(38 + (p.stats.carisma - 40) * 0.6 + (foe.relations[p.id] - 45) * 0.4 + (friends - enemies) * 3, 16, 88);
-        if (Math.random() * 100 < odds) {
+        if (this.rng() * 100 < odds) {
           this.friendship(foe, p, 9);
           this.friendship(p, foe, 4);
           this.remember(foe, p, 12);
@@ -1834,8 +1753,8 @@ export class ArenaEngine {
       } else {
         this.teamBattles++;
         const odds = clamp(53 + (friends - enemies) * 8 + (p.stats.inteligencia - 40) * 0.55 + miniBonus, 25, 92);
-        if (Math.random() * 100 < odds) {
-          const damage = between(15, 31);
+        if (this.rng() * 100 < odds) {
+          const damage = this.between(15, 31);
           foe.health = clamp(foe.health - damage);
           p.popularity = clamp(p.popularity + 7);
           this.moveGroup(foe, this.nextRegion(foe.region));
@@ -1847,7 +1766,7 @@ export class ArenaEngine {
             true,
           );
         } else {
-          const damage = between(5, 17);
+          const damage = this.between(5, 17);
           p.health = clamp(p.health - damage, 1, 100);
           this.moveGroup(p, this.nextRegion(p.region));
           this.log(
@@ -1874,6 +1793,7 @@ export class ArenaEngine {
           'A vigília foi dividida entre o grupo; a recuperação foi aplicada a todos.',
           true,
         );
+        this.partnerSays('night');
       } else if (opt.effect === 'campWatch') {
         for (const f of members) f.energy = clamp(f.energy + 9);
         const scout = this.living.find(f => f.id !== p.id && f.region === p.region && f.alliance !== p.alliance);
@@ -1916,7 +1836,7 @@ export class ArenaEngine {
       } else if (opt.effect === 'biomeScout') {
         const targets = this.living.filter(f => f.id !== p.id && f.region === region);
         if (targets.length) {
-          const found = random(targets);
+          const found = this.pick(targets);
           p.intel[found.id] = this.tick;
           this.intelDiscovered++;
           this.log(
@@ -1972,7 +1892,7 @@ export class ArenaEngine {
         p.energy = clamp(p.energy + 9);
         this.log('player', 'Desvio seguro', 'Você evitou uma área que parecia arriscada.');
       } else if (success('sobrevivencia', opt.effect === 'rush' ? 72 : 54) && p.inventory.length < 3) {
-        const item = random(ITEMS);
+        const item = this.pick(ITEMS);
         this.giveItem(p, item);
         this.log(
           'resource',
@@ -1982,7 +1902,7 @@ export class ArenaEngine {
           true,
         );
       } else {
-        if (opt.effect === 'rush') this.injure(p, between(4, 15), 'Ferimento durante a busca por recursos.');
+        if (opt.effect === 'rush') this.injure(p, this.between(4, 15), 'Ferimento durante a busca por recursos.');
         this.log('resource', 'Busca frustrada', 'Não foi possível obter suprimentos desta vez.');
       }
     } else if (d.type === 'travel') {
@@ -2016,14 +1936,15 @@ export class ArenaEngine {
           true,
         );
       } else {
-        this.injure(p, between(3, 13), 'Um perigo ambiental causou ferimentos.');
+        this.injure(p, this.between(3, 13), 'Um perigo ambiental causou ferimentos.');
         this.log('world', 'O terreno cobrou seu preço', 'Você sofreu um pequeno ferimento durante a movimentação.');
       }
     }
     if (p.alive && p.inventory.includes('Kit médico') && p.health <= 45) {
-      p.health = clamp(p.health + 27);
+      const heal = this.rules.medkit;
+      p.health = clamp(p.health + heal);
       p.inventory.splice(p.inventory.indexOf('Kit médico'), 1);
-      this.log('resource', 'Kit médico utilizado', 'Você recuperou 27 pontos de vida automaticamente.');
+      this.log('resource', 'Kit médico utilizado', `Você recuperou ${heal} pontos de vida automaticamente.`);
     }
     this.maxPopularity = Math.max(this.maxPopularity, p.popularity);
     if (this.living.length === 1) this.finish();
@@ -2051,16 +1972,25 @@ export class ArenaEngine {
     const playerSupport = this.nearbySupport(p, enemy).length;
     const enemySupport = this.nearbySupport(enemy, p).length;
     if (effect === 'flee' && !final) {
-      const chance = clamp(74 + (p.stats.agilidade - enemy.stats.agilidade) * 0.65 + playerSupport * 4 - enemySupport * 4, 42, 94);
-      if (Math.random() * 100 < chance) {
+      // Fugir com energia baixa é mais difícil, e toda fuga tem um custo.
+      const tired = p.energy < 35 ? 12 : 0;
+      const chance = clamp(
+        this.rules.fleeBase + (p.stats.agilidade - enemy.stats.agilidade) * 0.65 + playerSupport * 4 - enemySupport * 4 - tired,
+        30,
+        92,
+      );
+      if (this.rng() * 100 < chance) {
         const previous = p.region;
         this.moveGroup(p, this.nextRegion(previous));
-        p.energy = clamp(p.energy - 8);
+        p.energy = clamp(p.energy - 14);
+        const graze = Math.round(this.between(0, 10) * this.rules.damageTaken);
+        p.health = clamp(p.health - graze, 1, 100);
+        p.popularity = clamp(p.popularity - 2);
         this.log(
           'combat',
           'Retirada bem-sucedida',
           `Você escapou de ${enemy.name} (${enemy.state.uf}).`,
-          `Você se deslocou para ${REGIONS[p.region].name}. A fuga custou energia, mas preservou sua saúde.`,
+          `Você se deslocou para ${REGIONS[p.region].name}. ${graze > 0 ? `Levou um golpe de raspão (${graze} de vida) e` : 'Você'} gastou energia na corrida; o público vaiou a retirada.`,
           true,
         );
         return;
@@ -2081,9 +2011,10 @@ export class ArenaEngine {
       (p.inventory.includes('Bastão') ? 5 : 0) -
       (enemy.inventory.includes('Faca') ? 8 : 0) -
       (enemy.inventory.includes('Bastão') ? 5 : 0);
-    const tactical = effect === 'defend' ? 8 : effect === 'attack' ? 4 : -3;
+    // Atacar elimina com mais frequência; cautela reduz o dano; equipamento soma o bônus do item.
+    const tactical = effect === 'defend' ? 8 : effect === 'attack' ? 7 : effect === 'gear' ? (gearBoost > 0 ? 4 : 7) : -3;
     const winChance = clamp(
-      58 +
+      this.rules.combatBase +
         (fightingSkill - foeSkill) * 0.6 +
         healthEdge +
         itemEdge +
@@ -2091,8 +2022,8 @@ export class ArenaEngine {
         (playerSupport - enemySupport) * 5 +
         this.minigameBoost +
         gearBoost,
-      29,
-      91,
+      22,
+      this.rules.combatCap,
     );
     this.minigameBoost = 0;
     if (playerSupport > 0) {
@@ -2113,7 +2044,7 @@ export class ArenaEngine {
         `${enemySupport} aliado(s) de ${enemy.name} participam da disputa.`,
         `A proteção do grupo rival torna o combate mais arriscado.`,
       );
-    let playerWins = Math.random() * 100 < winChance;
+    let playerWins = this.rng() * 100 < winChance;
     // O parceiro tem oportunidade real de entrar na luta e virar uma derrota.
     if (
       !playerWins &&
@@ -2123,8 +2054,12 @@ export class ArenaEngine {
       this.partner.alliance === p.alliance &&
       enemy.id !== this.partner.id
     ) {
-      const rescueChance = clamp(26 + (this.partner.stats.forca - 35) * 0.5 + (this.partner.energy - 50) * 0.15, 12, 55);
-      if (Math.random() * 100 < rescueChance) {
+      const rescueChance = clamp(
+        26 + this.rules.partnerRescue + (this.partner.stats.forca - 35) * 0.5 + (this.partner.energy - 50) * 0.15,
+        12,
+        55,
+      );
+      if (this.rng() * 100 < rescueChance) {
         playerWins = true;
         this.partnerRescues++;
         this.partner.energy = clamp(this.partner.energy - 13);
@@ -2137,6 +2072,7 @@ export class ArenaEngine {
           'A intervenção mudou o rumo do confronto e custou energia ao parceiro.',
           true,
         );
+        this.partnerSays('rescued', true);
       }
     }
     if (playerWins) {
@@ -2146,20 +2082,21 @@ export class ArenaEngine {
         p.popularity = clamp(p.popularity + 10);
         this.audienceReact(`${p.name} superou um rival importante. A plateia reage ao desfecho.`);
       }
-      const damage = between(effect === 'attack' ? 8 : 3, effect === 'attack' ? 21 : 12);
+      const damage = this.between(effect === 'attack' ? 5 : 3, effect === 'attack' ? 16 : 12);
       p.health = clamp(p.health - damage);
       p.energy = clamp(p.energy - 7);
-      if (final || enemy.health <= 50 || (effect === 'attack' && Math.random() < 0.65)) {
-        this.eliminate(enemy, `Foi vencido(a) num confronto em ${REGIONS[p.region].name}.`, p);
+      if (final || enemy.health <= 50 || (effect === 'attack' && this.rng() < 0.65)) {
+        this.eliminate(enemy, `Foi ${enemy.gender === 'F' ? 'vencida' : 'vencido'} ${scenery(this.pickFn, p.region)}.`, p);
         this.log(
           'combat',
           'Você venceu o confronto',
-          `Você derrotou ${enemy.name} (${enemy.state.uf}).`,
+          playerVictory(this.pickFn, enemy),
           `Você sofreu ${damage} de dano e agora tem ${p.health} de vida.`,
           true,
         );
+        if (!final) this.partnerSays('victory');
       } else {
-        enemy.health = clamp(enemy.health - between(25, 40), 1, 100);
+        enemy.health = clamp(enemy.health - this.between(25, 40), 1, 100);
         this.moveGroup(enemy, (enemy.region % 6) + 1);
         this.log(
           'combat',
@@ -2170,12 +2107,18 @@ export class ArenaEngine {
         );
       }
     } else {
-      const damage = between(effect === 'defend' ? 10 : 20, effect === 'defend' ? 22 : 34);
+      const damage = Math.round(this.between(effect === 'defend' ? 10 : 18, effect === 'defend' ? 22 : 30) * this.rules.damageTaken);
       p.health = clamp(p.health - damage);
       p.energy = clamp(p.energy - 10);
       // Perder uma rodada não significa morrer instantaneamente: a condição física deve justificar a eliminação.
       if (final || p.health <= 0) {
-        this.eliminate(p, `Perdeu o confronto decisivo contra ${enemy.name} (${enemy.state.uf}).`, enemy);
+        this.eliminate(
+          p,
+          final
+            ? `Perdeu o confronto decisivo contra ${enemy.name} (${enemy.state.uf}).`
+            : `Foi ${p.gender === 'F' ? 'derrotada' : 'derrotado'} por ${enemy.name} (${enemy.state.uf}) ${scenery(this.pickFn, p.region)}.`,
+          enemy,
+        );
       } else {
         const oldRegion = p.region;
         this.moveGroup(p, this.nextRegion(oldRegion));
@@ -2186,6 +2129,7 @@ export class ArenaEngine {
           `Você perdeu ${damage} de vida, está com ${p.health}/100 e recuou para ${REGIONS[p.region].name}.`,
           true,
         );
+        if (p.health < 45) this.partnerSays('hurt');
       }
     }
     if (this.living.length === 1) this.finish();

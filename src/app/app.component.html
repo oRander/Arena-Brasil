@@ -40,6 +40,14 @@
       </div>
     </section>
     <section class="enlistment">
+      <div class="resume-card" *ngIf="savedGame" role="region" aria-label="Partida salva">
+        <span class="overline">PARTIDA EM ANDAMENTO</span>
+        <strong>{{ savedSummary }}</strong>
+        <div class="resume-actions">
+          <button type="button" class="resume-go" (click)="continueGame()">CONTINUAR PARTIDA ↗</button>
+          <button type="button" class="resume-drop" (click)="discardSave()">DESCARTAR</button>
+        </div>
+      </div>
       <div class="enlist-head">
         <span class="overline">FICHA DE INSCRIÇÃO / 001</span>
         <h2>Seu representante</h2>
@@ -72,10 +80,61 @@
       </div>
       <div class="stat-input" *ngFor="let stat of statKeys">
         <div>
-          <label>{{ statLabels[stat] }}</label
-          ><b>{{ 30 + attributes[stat] + (selectedState.bonus === stat ? 10 : 0) }}</b>
+          <label>{{ statLabels[stat] }}</label><b>{{ 30 + attributes[stat] + (selectedState.bonus === stat ? 10 : 0) }}</b>
         </div>
         <input type="range" min="0" max="30" step="1" [value]="attributes[stat]" (input)="setAttr(stat, $event)" />
+      </div>
+      <div class="reading-picker">
+        <span class="overline">TIPO DE PARTIDA</span>
+        <div class="reading-options" role="radiogroup" aria-label="Tipo de partida">
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="gameMode === 'livre'"
+            [class.on]="gameMode === 'livre'"
+            (click)="setGameMode('livre')"
+          >
+            <strong>Arena livre</strong><small>Adversários sorteados a cada partida</small>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="gameMode === 'diario'"
+            [class.on]="gameMode === 'diario'"
+            (click)="setGameMode('diario')"
+          >
+            <strong>Desafio do dia</strong
+            ><small>Mesma arena para todos hoje · Normal{{ todayBest ? ' · seu melhor: ' + todayBest.position + 'º' : '' }}</small>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="gameMode === 'codigo'"
+            [class.on]="gameMode === 'codigo'"
+            (click)="setGameMode('codigo')"
+          >
+            <strong>Código de amigo</strong><small>Jogue a mesma arena de outra pessoa</small>
+          </button>
+        </div>
+        <div class="code-field" *ngIf="gameMode === 'codigo'">
+          <label for="arena-code">CÓDIGO DA ARENA</label>
+          <input id="arena-code" maxlength="16" [(ngModel)]="arenaCode" placeholder="Ex.: K7QM2P" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
+      <div class="reading-picker" *ngIf="gameMode !== 'diario'">
+        <span class="overline">DIFICULDADE</span>
+        <div class="reading-options" role="radiogroup" aria-label="Dificuldade">
+          <button
+            type="button"
+            role="radio"
+            *ngFor="let level of difficulties"
+            [attr.aria-checked]="difficulty === level.id"
+            [class.on]="difficulty === level.id"
+            (click)="difficulty = level.id"
+          >
+            <strong>{{ level.label }}</strong><small>{{ level.hint }}</small>
+          </button>
+        </div>
       </div>
       <div class="reading-picker">
         <span class="overline">MODO DE LEITURA</span>
@@ -88,13 +147,14 @@
             [class.on]="readingMode === mode.id"
             (click)="setReadingMode(mode.id)"
           >
-            <strong>{{ mode.label }}</strong
-            ><small>{{ mode.hint }}</small>
+            <strong>{{ mode.label }}</strong><small>{{ mode.hint }}</small>
           </button>
         </div>
       </div>
       <button class="enlist-button" type="button" (click)="start()" [disabled]="!canStart">INICIAR PARTIDA <span>↗</span></button>
       <p class="footnote" *ngIf="!canStart && name.trim().length < 2">Digite um nome com pelo menos 2 letras para começar.</p>
+      <p class="footnote" *ngIf="gameMode === 'codigo' && !codeValid">Digite o código da arena (mínimo 3 caracteres).</p>
+      <p class="footnote" *ngIf="savedGame">Iniciar uma nova partida substitui a partida salva.</p>
       <p class="footnote" *ngIf="pointsRemaining !== 0">Distribua todos os pontos ({{ pointsRemaining }} restantes).</p>
       <p class="footnote">Gratuito · Funciona no navegador · Sem login e sem inteligência artificial</p>
     </section>
@@ -150,8 +210,10 @@
       ÚLTIMOS SOBREVIVENTES · A ARENA ESTÁ SE FECHANDO
     </div>
     <div class="live-banner">
-      <span class="broadcast-tag">AB / REDE NACIONAL</span><span><i class="live-lamp"></i> TRANSMISSÃO AO VIVO</span
-      ><span>DIA {{ engine.day }} — {{ engine.clock }}</span
+      <span class="broadcast-tag" [title]="'Código da arena: ' + engine.seedCode"
+        >{{ engine.daily ? 'DESAFIO ' + dailyLabel : 'ARENA ' + engine.seedCode }} ·
+        {{ engine.daily ? 'NORMAL' : (engine.rules.label | uppercase) }}</span
+      ><span><i class="live-lamp"></i> TRANSMISSÃO AO VIVO</span><span>DIA {{ engine.day }} — {{ engine.clock }}</span
       ><span>{{ elapsedLabel }} / ATÉ 10 MIN</span><strong>{{ engine.living.length }} <small>VIVOS</small></strong>
     </div>
     <section class="player-strip" aria-label="Seu estado na arena">
@@ -181,7 +243,7 @@
         </div>
       </div>
       <div class="partner-status" *ngIf="partner as mate">
-        <small>SEU PARCEIRO</small><strong>{{ mate.name }} · {{ mate.state.uf }}</strong
+        <small>{{ engine.partnerWord | uppercase }}</small><strong>{{ mate.name }} · {{ mate.state.uf }}</strong
         ><span>{{ mate.alive ? mate.health + ' VIDA · ' + regions[mate.region].name : 'ELIMINADO' }}</span>
       </div>
       <div class="phase-controls">
@@ -199,8 +261,12 @@
                     : 'EM CURSO'
         }}</span>
         <div class="speed-control">
-          <button type="button" (click)="paused = !paused" [disabled]="engine.phase === 'finished'">{{ paused ? '▶' : 'Ⅱ' }}</button
-          ><button type="button" [class.active]="speed === 1" (click)="setSpeed(1)">1×</button
+          <button type="button" (click)="paused = !paused" [disabled]="engine.phase === 'finished'">{{ paused ? '▶' : 'Ⅱ' }}</button><button
+            type="button"
+            [class.active]="speed === 1"
+            (click)="setSpeed(1)"
+          >
+            1×</button
           ><button type="button" [class.active]="speed === 2" (click)="setSpeed(2)">2×</button
           ><button type="button" [class.active]="speed === 4" (click)="setSpeed(4)">4×</button>
         </div>
@@ -229,8 +295,9 @@
         </div>
         <article class="spotlight event-alert" [class.partner-loss]="partnerAlert" *ngIf="currentEvent as event">
           <div class="spotlight-label">
-            <span>{{ event.type === 'alert' ? 'ELIMINAÇÃO CONFIRMADA' : 'BOLETIM DA ARENA' }}</span
-            ><span>D{{ getDay(event.tick) }} / {{ getTime(event.tick) }}</span>
+            <span>{{ event.type === 'alert' ? 'ELIMINAÇÃO CONFIRMADA' : 'BOLETIM DA ARENA' }}</span><span
+              >D{{ getDay(event.tick) }} / {{ getTime(event.tick) }}</span
+            >
           </div>
           <div *ngIf="partnerAlert" class="partner-loss-banner">ATENÇÃO · SUA DUPLA FOI ELIMINADA</div>
           <h3>{{ event.title }}</h3>
@@ -256,12 +323,15 @@
           *ngIf="!currentEvent && engine.decision as decision"
         >
           <div class="spotlight-label">
-            <span>{{ decision.type === 'combat' || decision.type === 'final' ? 'CONFRONTO / SUA VEZ' : 'DECISÃO / SUA VEZ' }}</span
-            ><span>SIMULAÇÃO PAUSADA</span>
+            <span>{{ decision.type === 'combat' || decision.type === 'final' ? 'CONFRONTO / SUA VEZ' : 'DECISÃO / SUA VEZ' }}</span><span
+              >SIMULAÇÃO PAUSADA</span
+            >
           </div>
           <h3>{{ decision.title }}</h3>
           <p class="spotlight-intro">{{ decision.description }}</p>
-          <div class="partner-rescue-warning" *ngIf="partnerInDanger">SEU PARCEIRO ESTÁ SOB ATAQUE · VOCÊ PODE INTERVIR</div>
+          <div class="partner-rescue-warning" *ngIf="partnerInDanger">
+            {{ engine.partnerWord | uppercase }} ESTÁ SOB ATAQUE · VOCÊ PODE INTERVIR
+          </div>
           <div class="enemy-inline" *ngIf="confrontationOpponent as foe">
             <div class="enemy-heading">
               <strong
@@ -291,8 +361,7 @@
           <div class="decision-actions">
             <div class="choice-pair" *ngFor="let option of decision.options; let i = index">
               <button type="button" (click)="selectChoice(i)">
-                <span class="action-index">{{ (i + 1).toString().padStart(2, '0') }}</span
-                ><span class="action-copy"
+                <span class="action-index">{{ (i + 1).toString().padStart(2, '0') }}</span><span class="action-copy"
                   ><strong>{{ option.label }}</strong
                   ><small>{{ option.hint }}</small></span
                 ><span class="action-arrow">↗</span>
@@ -443,6 +512,12 @@
                 class="sector"
                 [class.selected-sector]="selectedRegion === sector.region"
                 (click)="selectRegion(sector.region)"
+                (keydown.enter)="selectRegion(sector.region)"
+                (keydown.space)="$event.preventDefault(); selectRegion(sector.region)"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="regions[sector.region].name + ': ' + regionCounts[sector.region] + ' vivos'"
+                [attr.aria-pressed]="selectedRegion === sector.region"
               >
                 <path [attr.d]="sector.path" />
                 <text [attr.x]="sector.x" [attr.y]="sector.y" text-anchor="middle">{{ sector.label }}</text>
@@ -450,7 +525,19 @@
                   {{ regionCounts[sector.region] }} VIVOS
                 </text>
               </g>
-              <circle cx="300" cy="250" r="63" class="center-map-sector" (click)="selectRegion(0)" />
+              <circle
+                cx="300"
+                cy="250"
+                r="63"
+                class="center-map-sector"
+                (click)="selectRegion(0)"
+                (keydown.enter)="selectRegion(0)"
+                (keydown.space)="$event.preventDefault(); selectRegion(0)"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="'Núcleo Central: ' + regionCounts[0] + ' vivos'"
+                [attr.aria-pressed]="selectedRegion === 0"
+              />
               <text x="300" y="244" text-anchor="middle" class="center-label" (click)="selectRegion(0)">NÚCLEO</text>
               <text x="300" y="265" text-anchor="middle" class="center-label" (click)="selectRegion(0)">CENTRAL</text>
               <g
@@ -475,8 +562,7 @@
             ><span><i class="legend-other"></i> COMPETIDORES</span>
           </div>
           <div class="region-line">
-            <strong>{{ regions[selectedRegion].name }}</strong
-            ><span>{{ regionPeople.length }} PRESENTES</span>
+            <strong>{{ regions[selectedRegion].name }}</strong><span>{{ regionPeople.length }} PRESENTES</span>
           </div>
           <div class="region-people">
             <button
@@ -560,8 +646,7 @@
       </div>
       <div class="operations-body skill-list" *ngIf="activeTab === 'skills'">
         <div *ngFor="let s of statKeys">
-          <span>{{ statLabels[s] }}</span
-          ><strong>{{ fighter?.stats?.[s] }}</strong>
+          <span>{{ statLabels[s] }}</span><strong>{{ fighter?.stats?.[s] }}</strong>
         </div>
       </div>
       <div class="operations-body records-list" *ngIf="activeTab === 'records'">
@@ -575,17 +660,23 @@
         <div class="state-standings" *ngIf="stateRecords.length">
           <h3>DESEMPENHO POR ESTADO</h3>
           <div *ngFor="let state of stateRecords">
-            <b>{{ state.uf }}</b
-            ><span>{{ state.wins }} vitória(s) · {{ state.games }} partida(s) · melhor: {{ state.best }}º</span>
+            <b>{{ state.uf }}</b><span>{{ state.wins }} vitória(s) · {{ state.games }} partida(s) · melhor: {{ state.best }}º</span>
           </div>
         </div>
         <div class="record-line" *ngFor="let record of records">
           <strong
             >{{ record.date }} · {{ record.position }}º LUGAR<span *ngIf="record.playerName">
               · {{ record.playerName }} ({{ record.playerState }})</span
+            ><span *ngIf="record.daily"> · DESAFIO DO DIA</span
+            ><span *ngIf="!record.daily && record.difficulty">
+              · {{ record.difficulty === 'facil' ? 'FÁCIL' : record.difficulty === 'brutal' ? 'BRUTAL' : 'NORMAL' }}</span
             ></strong
           ><span>{{ record.kills }} eliminações · {{ record.maxPopularity }} popularidade · {{ record.rescues }} salvamentos</span
-          ><small>Vencedor: {{ record.winner }} ({{ record.state }}) · {{ record.elapsed }}s</small>
+          ><small
+            >Vencedor: {{ record.winner }} ({{ record.state }}) · {{ record.elapsed }}s<span *ngIf="record.seedCode && !record.daily">
+              · arena {{ record.seedCode }}</span
+            ></small
+          >
         </div>
       </div>
       <div class="operations-body roster-list" *ngIf="activeTab === 'ranking'">
@@ -600,5 +691,5 @@
       </div>
     </section>
   </main>
-  <footer>ARENA BRASIL · VERSÃO 1.6 · COMPETIÇÃO FICTÍCIA · PROJETO INDEPENDENTE</footer>
+  <footer>ARENA BRASIL · VERSÃO 1.7 · COMPETIÇÃO FICTÍCIA · PROJETO INDEPENDENTE</footer>
 </div>
