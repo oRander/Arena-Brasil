@@ -1,0 +1,2 @@
+:root{--night:#111812;--night2:#1b241d;--ash:#c9c5b5;--paper:#e6e2d5;--rust:#b9553b;--blood:#c75b47;--sage:#a5b097;--gold:#d6b778;--border:#465347;--muted:#a6ad9d;--white:#f5f1e6}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--night);color:var(--white);font-family:'Arial Narrow','Roboto Condensed',Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}::selection{background:var(--rust);color:white}
